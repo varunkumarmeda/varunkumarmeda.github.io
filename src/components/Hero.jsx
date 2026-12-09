@@ -156,7 +156,7 @@ export default function Hero({ onResumeClick }) {
               <div className="mt-4 flex items-center justify-between rounded-xl bg-sky-50/80 px-3.5 py-2.5 text-xs text-sky-900 dark:bg-sky-500/10 dark:text-sky-200">
                 <span className="inline-flex items-center gap-1.5 font-medium">
                   <Database className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
-                  Certified: SnowPro Core · AWS DE · AWS AI
+                  Certified: SnowPro Core &amp; Native Apps · AWS DE &amp; AI · Fivetran HVR
                 </span>
               </div>
             </div>

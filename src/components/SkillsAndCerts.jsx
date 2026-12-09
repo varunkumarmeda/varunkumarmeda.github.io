@@ -14,27 +14,39 @@ export default function SkillsAndCerts() {
         </h2>
       </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {CERTIFICATIONS.map((cert) => (
           <div
             key={cert.name}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90"
+            className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/90"
           >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
-                <Award className="h-3.5 w-3.5" />
-                {cert.shortCode}
-              </span>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {cert.issuer}
-              </span>
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+                  <Award className="h-3.5 w-3.5" />
+                  {cert.shortCode}
+                </span>
+                <span className="text-right text-xs font-medium text-slate-500 dark:text-slate-400">
+                  {cert.issuer}
+                </span>
+              </div>
+              <h3 className="mt-3 font-display text-base font-bold text-slate-900 dark:text-white">
+                {cert.name}
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                {cert.focus}
+              </p>
             </div>
-            <h3 className="mt-3 font-display text-base font-bold text-slate-900 dark:text-white">
-              {cert.name}
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              {cert.focus}
-            </p>
+            {(cert.issued || cert.credentialId) && (
+              <div className="mt-4 border-t border-slate-100 pt-3 font-mono text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <div>{cert.issued}</div>
+                {cert.credentialId && (
+                  <div className="mt-0.5 truncate text-slate-400 dark:text-slate-500">
+                    ID: {cert.credentialId}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         ))}
       </div>

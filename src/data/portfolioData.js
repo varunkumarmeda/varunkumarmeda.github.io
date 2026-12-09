@@ -100,17 +100,6 @@ export const PROJECTS = [
     tech: ['Python', 'MCP', 'Rally API', 'Preview-Confirm Safeguards'],
   },
   {
-    title: 'whisper-finetuning',
-    subtitle: 'Multilingual Speech Recognition Fine-Tuning',
-    category: 'GitHub Repos',
-    categories: ['GitHub Repos', 'AI & ML'],
-    badge: 'Open Source · Speech AI',
-    repoUrl: 'https://github.com/varunkumarmeda/whisper-finetuning',
-    description:
-      "Fine-tuning OpenAI's sequence-to-sequence Whisper model on custom audio datasets using PyTorch and Hugging Face Transformers for multilingual transcription, translation, and timestamp workflows.",
-    tech: ['Python', 'PyTorch', 'OpenAI Whisper', 'Transformers'],
-  },
-  {
     title: 'Enterprise R & SQL Server → Snowflake Migration',
     subtitle: '200+ Governed dbt ELT Models & CI/CD',
     category: 'Data & Cloud',
@@ -137,7 +126,7 @@ export const PROJECTS = [
     subtitle: 'Media Localization Pipeline at Logituit',
     category: 'AI & ML',
     categories: ['AI & ML'],
-    badge: 'Production Internship',
+    badge: 'AI/ML Internship',
     repoUrl: null,
     description:
       'Automated subtitle generation pipeline built with OpenAI Whisper alongside multi-language AI voice-over and voice cloning capabilities for regional OTT video content.',
@@ -147,21 +136,47 @@ export const PROJECTS = [
 
 export const CERTIFICATIONS = [
   {
-    name: 'Snowflake SnowPro Core',
+    name: 'SPN: Snowflake Partner CoCo Foundation',
     issuer: 'Snowflake',
-    shortCode: 'SNOW',
-    focus: 'Cloud Data Warehousing, Security, Snowpark & Performance Tuning',
+    shortCode: 'SNOW-COCO',
+    issued: 'Issued Aug 2026',
+    focus: 'Cortex Code, Snowflake Cloud & AI-assisted data engineering workflows',
   },
   {
     name: 'AWS Certified Data Engineer – Associate',
-    issuer: 'Amazon Web Services',
+    issuer: 'Amazon Web Services (AWS)',
     shortCode: 'AWS-DE',
+    issued: 'Issued Dec 2025 · Expires Dec 2028',
     focus: 'Data Ingestion, Transformation, Orchestration & Governance on AWS',
   },
   {
-    name: 'AWS Certified AI Practitioner',
-    issuer: 'Amazon Web Services',
+    name: 'SnowPro Specialty: Native Apps Certification',
+    issuer: 'Snowflake',
+    shortCode: 'SNOW-APPS',
+    issued: 'Issued Jun 2025',
+    credentialId: 'S77264-250622-NAS',
+    focus: 'Building, packaging, and securing Snowflake Native Applications',
+  },
+  {
+    name: 'Snowflake SnowPro Core',
+    issuer: 'Snowflake',
+    shortCode: 'SNOW-CORE',
+    issued: 'Snowflake Certified',
+    focus: 'Cloud Data Warehousing, Security, Snowpark & Performance Tuning',
+  },
+  {
+    name: 'Fivetran HVR 6.0 Accreditation',
+    issuer: 'Fivetran',
+    shortCode: 'FIVETRAN',
+    issued: 'Issued Jan 2025',
+    focus: 'High-Volume Real-Time CDC Replication & Enterprise Data Integration',
+  },
+  {
+    name: 'AWS Certified AI Practitioner (Early Adopter)',
+    issuer: 'Amazon Web Services (AWS)',
     shortCode: 'AWS-AI',
+    issued: 'Issued Dec 2024',
+    credentialId: 'fbad7855be934dfd903419cfe5fadd26',
     focus: 'Applied Generative AI, Foundation Models & Responsible AI Workflows',
   },
 ];
