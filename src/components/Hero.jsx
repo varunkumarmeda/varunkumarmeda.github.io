@@ -117,9 +117,9 @@ export default function Hero({ onResumeClick }) {
           <div className="lg:col-span-5">
             <div className="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-lg shadow-slate-200/50 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-none">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 dark:border-slate-800">
-                <div className="flex items-center gap-2 font-mono text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <div className="flex items-center gap-2 font-display text-sm font-semibold text-slate-800 dark:text-slate-100">
                   <Terminal className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-                  <span>elt_pipeline_architecture.yml</span>
+                  <span>Production Data Stack</span>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
