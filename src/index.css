@@ -3,23 +3,17 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
-
-  h1, h2, h3, .font-display {
-    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  }
 }
 
-.bg-grid-pattern {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.24) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.dark .bg-grid-pattern {
-  background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px);
-  background-size: 24px 24px;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @media print {
@@ -30,6 +24,6 @@
 
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #111111 !important;
   }
 }

@@ -1,12 +1,12 @@
 {
-  "name": "varunkumarmeda-portfolio",
+  "name": "varunkumarmeda-editorial",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 4174",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview --port 4174"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

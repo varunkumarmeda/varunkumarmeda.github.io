@@ -1,21 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import Experience from './components/Experience';
-import Projects from './components/Projects';
-import SkillsAndCerts from './components/SkillsAndCerts';
-import EducationAndAwards from './components/EducationAndAwards';
-import ContactFooter from './components/ContactFooter';
-import ResumeModal from './components/ResumeModal';
+import Header from './components/Header';
+import HeroSection from './components/HeroSection';
+import ExperienceTimeline from './components/ExperienceTimeline';
+import ProjectLedger from './components/ProjectLedger';
+import CredentialsTable from './components/CredentialsTable';
+import ToolkitAndBackground from './components/ToolkitAndBackground';
+import FooterContact from './components/FooterContact';
 
 export default function App() {
   const [theme, setTheme] = useState(() => {
     if (typeof document !== 'undefined') {
       return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     }
-    return 'dark';
+    return 'light';
   });
-  const [resumeModalOpen, setResumeModalOpen] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -25,50 +24,42 @@ export default function App() {
       root.classList.remove('dark');
     }
     try {
-      localStorage.setItem('theme', theme);
+      localStorage.setItem('v2-theme', theme);
     } catch {
-      // Ignore storage errors in restricted environments
+      // ignore
     }
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
-  const handleResumeClick = async () => {
-    const resumeUrl = `${import.meta.env.BASE_URL}resume.pdf`;
-    try {
-      const response = await fetch(resumeUrl, { method: 'HEAD' });
-      const contentType = response.headers.get('content-type') || '';
-      if (response.ok && contentType.toLowerCase().includes('pdf')) {
-        const link = document.createElement('a');
-        link.href = resumeUrl;
-        link.download = 'Varun_Kumar_Meda_Resume.pdf';
-        link.target = '_blank';
-        link.rel = 'noreferrer';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const total = doc.scrollHeight - doc.clientHeight;
+      if (total <= 0) {
+        setProgress(0);
         return;
       }
-    } catch {
-      // Fallback to placeholder instructions modal
-    }
-    setResumeModalOpen(true);
-  };
+      setProgress(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-surface-light text-slate-900 transition-colors duration-200 dark:bg-surface-dark dark:text-slate-100">
-      <Navbar theme={theme} toggleTheme={toggleTheme} onResumeClick={handleResumeClick} />
+    <div className="min-h-screen bg-paper text-[#171715] transition-colors duration-200 dark:bg-obsidian dark:text-[#ECEAE4]">
+      <Header
+        theme={theme}
+        toggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        progress={progress}
+      />
       <main>
-        <Hero onResumeClick={handleResumeClick} />
-        <Experience />
-        <Projects />
-        <SkillsAndCerts />
-        <EducationAndAwards />
+        <HeroSection />
+        <ExperienceTimeline />
+        <ProjectLedger />
+        <CredentialsTable />
+        <ToolkitAndBackground />
       </main>
-      <ContactFooter onResumeClick={handleResumeClick} />
-      <ResumeModal open={resumeModalOpen} onClose={() => setResumeModalOpen(false)} />
+      <FooterContact />
     </div>
   );
 }

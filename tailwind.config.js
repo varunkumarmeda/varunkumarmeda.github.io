@@ -5,14 +5,20 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        serif: ['Newsreader', 'Georgia', 'Cambria', 'serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
-        surface: {
-          light: '#F8FAFC',
-          dark: '#0B1120',
+        paper: {
+          DEFAULT: '#FBF9F5',
+          muted: '#F2EFE9',
+          border: '#E5E0D5',
+        },
+        obsidian: {
+          DEFAULT: '#121211',
+          muted: '#1B1B19',
+          border: '#2A2926',
         },
       },
     },
