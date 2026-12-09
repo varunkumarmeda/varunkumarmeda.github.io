@@ -62,6 +62,16 @@ export default function ContactFooter({ onResumeClick }) {
                 )}
               </button>
 
+              <a
+                href={PROFILE.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:border-sky-500 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-400 dark:hover:text-sky-400"
+              >
+                <Linkedin className="h-4 w-4" />
+                LinkedIn
+              </a>
+
               <button
                 type="button"
                 onClick={onResumeClick}
