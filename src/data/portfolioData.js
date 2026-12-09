@@ -136,11 +136,11 @@ export const PROJECTS = [
 
 export const CERTIFICATIONS = [
   {
-    name: 'SPN: Snowflake Partner CoCo Foundation',
+    name: 'Snowflake SnowPro Core',
     issuer: 'Snowflake',
-    shortCode: 'SNOW-COCO',
-    issued: 'Issued Aug 2026',
-    focus: 'Cortex Code, Snowflake Cloud & AI-assisted data engineering workflows',
+    shortCode: 'SNOW-CORE',
+    issued: 'Snowflake Certified',
+    focus: 'Cloud Data Warehousing, Security, Snowpark & Performance Tuning',
   },
   {
     name: 'AWS Certified Data Engineer – Associate',
@@ -150,19 +150,19 @@ export const CERTIFICATIONS = [
     focus: 'Data Ingestion, Transformation, Orchestration & Governance on AWS',
   },
   {
-    name: 'SnowPro Specialty: Native Apps Certification',
-    issuer: 'Snowflake',
-    shortCode: 'SNOW-APPS',
-    issued: 'Issued Jun 2025',
-    credentialId: 'S77264-250622-NAS',
-    focus: 'Building, packaging, and securing Snowflake Native Applications',
+    name: 'AWS Certified AI Practitioner (Early Adopter)',
+    issuer: 'Amazon Web Services (AWS)',
+    shortCode: 'AWS-AI',
+    issued: 'Issued Dec 2024',
+    credentialId: 'fbad7855be934dfd903419cfe5fadd26',
+    focus: 'Applied Generative AI, Foundation Models & Responsible AI Workflows',
   },
   {
-    name: 'Snowflake SnowPro Core',
+    name: 'SPN: Snowflake Partner CoCo Foundation',
     issuer: 'Snowflake',
-    shortCode: 'SNOW-CORE',
-    issued: 'Snowflake Certified',
-    focus: 'Cloud Data Warehousing, Security, Snowpark & Performance Tuning',
+    shortCode: 'SNOW-COCO',
+    issued: 'Issued Aug 2026',
+    focus: 'Cortex Code, Snowflake Cloud & AI-assisted data engineering workflows',
   },
   {
     name: 'Fivetran HVR 6.0 Accreditation',
@@ -172,12 +172,12 @@ export const CERTIFICATIONS = [
     focus: 'High-Volume Real-Time CDC Replication & Enterprise Data Integration',
   },
   {
-    name: 'AWS Certified AI Practitioner (Early Adopter)',
-    issuer: 'Amazon Web Services (AWS)',
-    shortCode: 'AWS-AI',
-    issued: 'Issued Dec 2024',
-    credentialId: 'fbad7855be934dfd903419cfe5fadd26',
-    focus: 'Applied Generative AI, Foundation Models & Responsible AI Workflows',
+    name: 'SnowPro Specialty: Native Apps Certification',
+    issuer: 'Snowflake',
+    shortCode: 'SNOW-APPS',
+    issued: 'Issued Jun 2025',
+    credentialId: 'S77264-250622-NAS',
+    focus: 'Building, packaging, and securing Snowflake Native Applications',
   },
 ];
 
