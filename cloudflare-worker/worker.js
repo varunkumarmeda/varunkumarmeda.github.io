@@ -125,8 +125,94 @@ function normalizeContents(rawMessages) {
   return alternating;
 }
 
+function parseClientMeta(request) {
+  const ua = (request.headers.get('User-Agent') || '').slice(0, 500);
+  const chMobile = request.headers.get('Sec-CH-UA-Mobile');
+  const chPlatform = (request.headers.get('Sec-CH-UA-Platform') || '').replace(/"/g, '').trim();
+
+  let deviceType = 'Unknown';
+  if (/bot|crawl|spider|slurp|curl|wget|python-urllib|python-requests/i.test(ua)) {
+    deviceType = 'Bot/CLI';
+  } else if (chMobile === '?1' || /Mobile|iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua)) {
+    deviceType = 'Mobile';
+  } else if (/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)) {
+    deviceType = 'Tablet';
+  } else if (ua) {
+    deviceType = 'Desktop';
+  }
+
+  let os = chPlatform || 'Unknown';
+  if (os === 'Unknown' || !chPlatform) {
+    if (/Windows/i.test(ua)) os = 'Windows';
+    else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+    else if (/CrOS/i.test(ua)) os = 'ChromeOS';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+  }
+
+  let browser = 'Other';
+  if (/Edg\//i.test(ua)) browser = 'Edge';
+  else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+  else if (/Chrome\/|CriOS\//i.test(ua)) browser = 'Chrome';
+  else if (/Firefox\/|FxiOS\//i.test(ua)) browser = 'Firefox';
+  else if (/Safari\//i.test(ua)) browser = 'Safari';
+  else if (/curl\//i.test(ua)) browser = 'curl';
+
+  return {
+    ipAddress: request.headers.get('CF-Connecting-IP') || 'unknown',
+    country: request.cf?.country || null,
+    city: request.cf?.city || null,
+    colo: request.cf?.colo || null,
+    deviceType,
+    os,
+    browser,
+    userAgent: ua || null,
+    origin: request.headers.get('Origin') || null,
+  };
+}
+
+function logChatInteraction(env, ctx, entry) {
+  const db = env.varun_chat_logs || env.CHAT_DB;
+  if (!db || !ctx?.waitUntil) return;
+  ctx.waitUntil(
+    (async () => {
+      try {
+        await db.prepare(
+          `INSERT INTO chat_logs (
+            created_at, session_id, question, reply, model, status, latency_ms,
+            ip_address, country, city, colo, device_type, os, browser, user_agent, origin
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+          .bind(
+            new Date().toISOString(),
+            entry.sessionId || null,
+            entry.question || '',
+            entry.reply || null,
+            entry.model || null,
+            entry.status || 200,
+            entry.latencyMs ?? null,
+            entry.meta?.ipAddress || null,
+            entry.meta?.country || null,
+            entry.meta?.city || null,
+            entry.meta?.colo || null,
+            entry.meta?.deviceType || null,
+            entry.meta?.os || null,
+            entry.meta?.browser || null,
+            entry.meta?.userAgent || null,
+            entry.meta?.origin || null
+          )
+          .run();
+      } catch (err) {
+        console.error('Failed to write chat log to D1:', err);
+      }
+    })()
+  );
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    const startedAt = Date.now();
     const origin = request.headers.get('Origin') || '';
     const allowed = isAllowedOrigin(origin, env);
     const headers = allowed ? corsHeaders(origin) : {};
@@ -141,7 +227,11 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/health') {
       return Response.json(
-        { ok: true, model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite' },
+        {
+          ok: true,
+          model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+          logging: Boolean(env.varun_chat_logs || env.CHAT_DB),
+        },
         { status: 200, headers }
       );
     }
@@ -161,8 +251,16 @@ export default {
       );
     }
 
-    const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const clientMeta = parseClientMeta(request);
+    const clientIp = clientMeta.ipAddress;
     if (!checkRateLimit(clientIp)) {
+      logChatInteraction(env, ctx, {
+        question: '[rate-limited]',
+        reply: 'Rate limit exceeded',
+        status: 429,
+        latencyMs: Date.now() - startedAt,
+        meta: clientMeta,
+      });
       return Response.json(
         { error: 'Rate limit exceeded. Please wait a minute before sending more messages.' },
         { status: 429, headers }
@@ -180,6 +278,10 @@ export default {
     if (contents.length === 0) {
       return Response.json({ error: 'At least one user message is required' }, { status: 400, headers });
     }
+
+    const latestQuestion = contents[contents.length - 1].parts[0].text;
+    const sessionId =
+      typeof body?.sessionId === 'string' ? body.sessionId.trim().slice(0, 64) : null;
 
     const apiKey = env.GEMINI_API_KEY.trim();
     const primaryModel = (env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
@@ -217,15 +319,20 @@ export default {
           signal: AbortSignal.timeout(10000),
         });
       } catch (err) {
-        return Response.json(
-          {
-            error:
-              err?.name === 'TimeoutError'
-                ? `Gemini (${model}) timed out after 10s.`
-                : 'Network error reaching Gemini API.',
-          },
-          { status: 504, headers }
-        );
+        const errMessage =
+          err?.name === 'TimeoutError'
+            ? `Gemini (${model}) timed out after 10s.`
+            : 'Network error reaching Gemini API.';
+        logChatInteraction(env, ctx, {
+          sessionId,
+          question: latestQuestion,
+          reply: errMessage,
+          model: activeModel,
+          status: 504,
+          latencyMs: Date.now() - startedAt,
+          meta: clientMeta,
+        });
+        return Response.json({ error: errMessage }, { status: 504, headers });
       }
 
       if (geminiResponse.status !== 404) {
@@ -241,6 +348,15 @@ export default {
         geminiResponse.status === 429
           ? 'Gemini free-tier rate limit reached. Please try again in a few seconds.'
           : `Gemini API (${geminiResponse.status} on ${activeModel}): ${rawMsg}`;
+      logChatInteraction(env, ctx, {
+        sessionId,
+        question: latestQuestion,
+        reply: errMessage,
+        model: activeModel,
+        status: errStatus,
+        latencyMs: Date.now() - startedAt,
+        meta: clientMeta,
+      });
       return Response.json({ error: errMessage }, { status: errStatus, headers });
     }
 
@@ -250,6 +366,16 @@ export default {
         ?.map((part) => part.text || '')
         .join('')
         .trim() || 'Sorry, I could not generate a response right now.';
+
+    logChatInteraction(env, ctx, {
+      sessionId,
+      question: latestQuestion,
+      reply,
+      model: activeModel,
+      status: 200,
+      latencyMs: Date.now() - startedAt,
+      meta: clientMeta,
+    });
 
     return Response.json({ reply, model: activeModel }, { status: 200, headers });
   },

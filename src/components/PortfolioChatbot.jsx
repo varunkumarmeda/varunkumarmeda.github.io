@@ -52,6 +52,21 @@ function renderFormattedText(text) {
   ));
 }
 
+function getSessionId() {
+  try {
+    const existing = sessionStorage.getItem('portfolio_chat_session');
+    if (existing) return existing;
+    const created =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `s-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    sessionStorage.setItem('portfolio_chat_session', created);
+    return created;
+  } catch {
+    return null;
+  }
+}
+
 export default function PortfolioChatbot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
@@ -111,7 +126,10 @@ export default function PortfolioChatbot() {
       const res = await fetch(CHAT_API_URL.trim(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: apiMessages }),
+        body: JSON.stringify({
+          messages: apiMessages,
+          sessionId: getSessionId(),
+        }),
         signal: controller.signal,
       });
 
@@ -254,25 +272,30 @@ export default function PortfolioChatbot() {
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950"
+            className="border-t border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950"
           >
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              maxLength={500}
-              placeholder="Ask about skills, dbt, AWS, projects..."
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 sm:text-[13px]"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim() || loading}
-              aria-label="Send message"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white transition-colors hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
-            >
-              <Send className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                maxLength={500}
+                placeholder="Ask about skills, dbt, AWS, projects..."
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 sm:text-[13px]"
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || loading}
+                aria-label="Send message"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white transition-colors hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-1.5 text-center text-[10px] text-slate-400 dark:text-slate-500">
+              Questions &amp; metadata may be logged to improve answers.
+            </p>
           </form>
         </div>
       )}

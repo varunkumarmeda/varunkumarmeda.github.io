@@ -4,3 +4,8 @@ compatibility_date = "2025-12-01"
 
 [vars]
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+[[d1_databases]]
+binding = "varun_chat_logs"
+database_name = "varun-chat-logs"
+database_id = "d291ca1d-7803-4886-b704-2f88fc74921c"
