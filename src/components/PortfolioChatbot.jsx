@@ -116,7 +116,7 @@ export default function PortfolioChatbot() {
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    const timeoutId = setTimeout(() => controller.abort(), 22000);
 
     try {
       const apiMessages = nextHistory

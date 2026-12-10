@@ -316,12 +316,12 @@ export default {
             'x-goog-api-key': apiKey,
           },
           body: payload,
-          signal: AbortSignal.timeout(10000),
+          signal: AbortSignal.timeout(18000),
         });
       } catch (err) {
         const errMessage =
           err?.name === 'TimeoutError'
-            ? `Gemini (${model}) timed out after 10s.`
+            ? `Gemini (${model}) timed out after 18s.`
             : 'Network error reaching Gemini API.';
         logChatInteraction(env, ctx, {
           sessionId,
