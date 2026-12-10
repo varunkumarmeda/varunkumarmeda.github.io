@@ -7,6 +7,7 @@ import SkillsAndCerts from './components/SkillsAndCerts';
 import EducationAndAwards from './components/EducationAndAwards';
 import ContactFooter from './components/ContactFooter';
 import ResumeModal from './components/ResumeModal';
+import PortfolioChatbot from './components/PortfolioChatbot';
 
 export default function App() {
   const [theme, setTheme] = useState(() => {
@@ -69,6 +70,7 @@ export default function App() {
       </main>
       <ContactFooter onResumeClick={handleResumeClick} />
       <ResumeModal open={resumeModalOpen} onClose={() => setResumeModalOpen(false)} />
+      <PortfolioChatbot />
     </div>
   );
 }

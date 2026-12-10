@@ -43,6 +43,7 @@ jobs:
       - name: Build production bundle
         env:
           VITE_BASE_PATH: ${{ steps.base_path.outputs.value }}
+          VITE_CHAT_API_URL: ${{ vars.VITE_CHAT_API_URL }}
         run: npm run build
 
       - name: Upload GitHub Pages artifact

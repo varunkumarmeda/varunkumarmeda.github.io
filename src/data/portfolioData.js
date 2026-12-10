@@ -1,3 +1,6 @@
+export const CHAT_API_URL =
+  import.meta.env.VITE_CHAT_API_URL || 'https://varun-portfolio-chat.varunkumarmeda.workers.dev';
+
 export const PROFILE = {
   name: 'Varun Kumar Meda',
   initials: 'VM',

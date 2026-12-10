@@ -1,0 +1,6 @@
+name = "varun-portfolio-chat"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+
+[vars]
+GEMINI_MODEL = "gemini-flash-latest"
