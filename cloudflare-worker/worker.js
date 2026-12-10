@@ -141,7 +141,7 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/health') {
       return Response.json(
-        { ok: true, model: env.GEMINI_MODEL || 'gemini-flash-latest' },
+        { ok: true, model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite' },
         { status: 200, headers }
       );
     }
@@ -181,35 +181,66 @@ export default {
       return Response.json({ error: 'At least one user message is required' }, { status: 400, headers });
     }
 
-    const model = env.GEMINI_MODEL || 'gemini-flash-latest';
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      model
-    )}:generateContent`;
+    const apiKey = env.GEMINI_API_KEY.trim();
+    const primaryModel = (env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+    const candidates = primaryModel === 'gemini-flash-latest'
+      ? [primaryModel]
+      : [primaryModel, 'gemini-flash-latest'];
 
-    const geminiResponse = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': env.GEMINI_API_KEY,
+    const payload = JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: SYSTEM_INSTRUCTION }],
       },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: SYSTEM_INSTRUCTION }],
-        },
-        contents,
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 450,
-        },
-      }),
+      contents,
+      generationConfig: {
+        temperature: 0.3,
+        maxOutputTokens: 450,
+      },
     });
 
+    let geminiResponse;
+    let activeModel = primaryModel;
+    for (const model of candidates) {
+      activeModel = model;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent`;
+
+      try {
+        geminiResponse = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: payload,
+          signal: AbortSignal.timeout(10000),
+        });
+      } catch (err) {
+        return Response.json(
+          {
+            error:
+              err?.name === 'TimeoutError'
+                ? `Gemini (${model}) timed out after 10s.`
+                : 'Network error reaching Gemini API.',
+          },
+          { status: 504, headers }
+        );
+      }
+
+      if (geminiResponse.status !== 404) {
+        break;
+      }
+    }
+
     if (!geminiResponse.ok) {
+      const errData = await geminiResponse.json().catch(() => ({}));
+      const rawMsg = errData?.error?.message || geminiResponse.statusText || 'Unknown error';
       const errStatus = geminiResponse.status === 429 ? 429 : 502;
       const errMessage =
         geminiResponse.status === 429
           ? 'Gemini free-tier rate limit reached. Please try again in a few seconds.'
-          : 'Unable to reach Gemini API right now.';
+          : `Gemini API (${geminiResponse.status} on ${activeModel}): ${rawMsg}`;
       return Response.json({ error: errMessage }, { status: errStatus, headers });
     }
 
@@ -220,6 +251,6 @@ export default {
         .join('')
         .trim() || 'Sorry, I could not generate a response right now.';
 
-    return Response.json({ reply }, { status: 200, headers });
+    return Response.json({ reply, model: activeModel }, { status: 200, headers });
   },
 };

@@ -100,6 +100,9 @@ export default function PortfolioChatbot() {
       return;
     }
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+
     try {
       const apiMessages = nextHistory
         .filter((m) => m.id !== 'welcome')
@@ -109,6 +112,7 @@ export default function PortfolioChatbot() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: apiMessages }),
+        signal: controller.signal,
       });
 
       const data = await res.json().catch(() => ({}));
@@ -126,15 +130,20 @@ export default function PortfolioChatbot() {
       ]);
     } catch (err) {
       const fallback = getLocalResumeReply(trimmed);
+      const reason =
+        err?.name === 'AbortError'
+          ? 'Live AI timed out.'
+          : err?.message || 'Live AI unavailable.';
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          text: `${fallback}\n\n(Note: ${err.message} Showing grounded resume summary.)`,
+          text: `${fallback}\n\n(Note: ${reason} Showing grounded resume summary.)`,
         },
       ]);
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   };
